@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>清一色麻将出牌练习</title>
+    <style>
+      :root {
+        --mj-tile-color: #343a40;
+        --mj-tile-back-color: #017e01;
+        --mj-tile-top-color: #006100;
+        --mj-red-color: #b40c03;
+        --mj-green-color: #0e8148;
+        --mj-dark-color: #000;
+        --mj-gradient: radial-gradient(
+          rgba(255, 255, 255, 0.3),
+          rgba(255, 255, 255, 0)
+        );
+        --mj-tile-spacing: 12.5%;
+      }
+      .tile {
+        --mj-tile-padding: 3px;
+        --mj-tile-width: calc(48px - var(--mj-tile-padding) * 2);
+        --mj-tile-height: calc(var(--mj-tile-width) * 4 / 3);
+        --mj-tile-padding-x: calc(var(--mj-tile-width) * 0.1);
+        --mj-tile-padding-y: calc(var(--mj-tile-height) * 0.1);
+        --mj-tile-margin-x: calc(var(--mj-tile-width) * 0.05);
+        --mj-tile-margin-y: calc(var(--mj-tile-height) * 0.05);
+        --mj-tile-body-width: calc(
+          var(--mj-tile-width) - var(--mj-tile-padding-x) * 2
+        );
+        --mj-tile-body-height: calc(
+          var(--mj-tile-height) - var(--mj-tile-padding-y) * 2
+        );
+        display: inline-block;
+        position: relative;
+        width: var(--mj-tile-width);
+        height: var(--mj-tile-height);
+        padding: var(--mj-tile-padding);
+        overflow: hidden;
+        background-color: #fff;
+        border-color: #ccc;
+        border-style: solid;
+        border-width: 1px;
+        border-top-color: var(--mj-tile-top-color);
+        border-top-style: solid;
+        border-top-width: calc(var(--mj-tile-height) * 0.05);
+        border-radius: calc(var(--mj-tile-width) * 0.1);
+        box-sizing: content-box;
+        color: var(--mj-tile-color);
+        font-family: "Kai";
+        font-weight: 700;
+        margin: var(--mj-tile-margin-y) var(--mj-tile-margin-x);
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      .tile:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+      }
+      .tile.selected {
+        transform: translateY(-10px);
+        box-shadow: 0 10px 15px rgba(0, 0, 0, 0.3);
+        border: 2px solid var(--mj-red-color);
+      }
+      .tile.tile-lg {
+        --mj-tile-padding: 4px;
+        --mj-tile-width: calc(64px - var(--mj-tile-padding) * 2);
+      }
+      .tile.tile-sm {
+        --mj-tile-padding: 2px;
+        --mj-tile-width: calc(32px - var(--mj-tile-padding) * 2);
+      }
+      .tile.tile-back {
+        background-color: var(--mj-tile-back-color);
+        border-color: var(--mj-tile-back-color);
+        border-top-color: var(--mj-tile-top-color);
+      }
+      .tile div {
+        display: none;
+      }
+      .tile div:nth-child(1) {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-size: 400%;
+      }
+      /* 万子 (1-9) */
+      .tile[data-code="1"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 0;
+      }
+      .tile[data-code="2"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 calc(var(--mj-tile-spacing) * 1);
+      }
+      .tile[data-code="3"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 calc(var(--mj-tile-spacing) * 2);
+      }
+      .tile[data-code="4"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 calc(var(--mj-tile-spacing) * 3);
+      }
+      .tile[data-code="5"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 calc(var(--mj-tile-spacing) * 4);
+      }
+      .tile[data-code="6"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 calc(var(--mj-tile-spacing) * 5);
+      }
+      .tile[data-code="7"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 calc(var(--mj-tile-spacing) * 6);
+      }
+      .tile[data-code="8"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 calc(var(--mj-tile-spacing) * 7);
+      }
+      .tile[data-code="9"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 0 calc(var(--mj-tile-spacing) * 8);
+      }
+
+      /* 筒子 (11-19) */
+      .tile[data-code="11"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% 0;
+      }
+      .tile[data-code="12"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% calc(var(--mj-tile-spacing) * 1);
+      }
+      .tile[data-code="13"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% calc(var(--mj-tile-spacing) * 2);
+      }
+      .tile[data-code="14"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% calc(var(--mj-tile-spacing) * 3);
+      }
+      .tile[data-code="15"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% calc(var(--mj-tile-spacing) * 4);
+      }
+      .tile[data-code="16"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% calc(var(--mj-tile-spacing) * 5);
+      }
+      .tile[data-code="17"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% calc(var(--mj-tile-spacing) * 6);
+      }
+      .tile[data-code="18"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% calc(var(--mj-tile-spacing) * 7);
+      }
+      .tile[data-code="19"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 33.3% calc(var(--mj-tile-spacing) * 8);
+      }
+
+      /* 索子 (21-29) */
+      .tile[data-code="21"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% 0;
+      }
+      .tile[data-code="22"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% calc(var(--mj-tile-spacing) * 1);
+      }
+      .tile[data-code="23"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% calc(var(--mj-tile-spacing) * 2);
+      }
+      .tile[data-code="24"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% calc(var(--mj-tile-spacing) * 3);
+      }
+      .tile[data-code="25"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% calc(var(--mj-tile-spacing) * 4);
+      }
+      .tile[data-code="26"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% calc(var(--mj-tile-spacing) * 5);
+      }
+      .tile[data-code="27"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% calc(var(--mj-tile-spacing) * 6);
+      }
+      .tile[data-code="28"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% calc(var(--mj-tile-spacing) * 7);
+      }
+      .tile[data-code="29"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 66.6% calc(var(--mj-tile-spacing) * 8);
+      }
+
+      /* 字牌 (31-45) */
+      .tile[data-code="31"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 99.9% 0;
+      }
+      .tile[data-code="33"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 99.9% calc(var(--mj-tile-spacing) * 1);
+      }
+      .tile[data-code="35"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 99.9% calc(var(--mj-tile-spacing) * 2);
+      }
+      .tile[data-code="37"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 99.9% calc(var(--mj-tile-spacing) * 3);
+      }
+      .tile[data-code="41"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 99.9% calc(var(--mj-tile-spacing) * 4);
+      }
+      .tile[data-code="43"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 99.9% calc(var(--mj-tile-spacing) * 5);
+      }
+      .tile[data-code="45"] div {
+        background-image: url(images/riichi-mahjong-tiles.gif);
+        background-position: 99.9% calc(var(--mj-tile-spacing) * 6);
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+        background-color: #f5f5f7;
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .highlight-win {
+        color: red;
+        font-weight: bold;
+      }
+      h1 {
+        color: #006100;
+        text-align: center;
+        margin-bottom: 30px;
+      }
+      .tile-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 30px;
+        min-height: 100px;
+      }
+      .section {
+        background-color: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+      }
+      .section h2 {
+        color: #343a40;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+        margin-top: 0;
+      }
+      button {
+        background-color: #017e01;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.2s;
+      }
+      button:hover {
+        background-color: #006100;
+      }
+      .button-container {
+        text-align: center;
+        margin: 20px 0;
+      }
+      .result {
+        text-align: center;
+        font-size: 18px;
+        margin-top: 20px;
+        min-height: 30px;
+      }
+      .highlight {
+        color: #b40c03;
+        font-weight: bold;
+      }
+      .stats {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+      }
+      .stat-item {
+        background-color: #f8f9fa;
+        padding: 10px 15px;
+        border-radius: 5px;
+        text-align: center;
+        min-width: 100px;
+      }
+      .stat-value {
+        font-size: 24px;
+        font-weight: bold;
+        color: #017e01;
+      }
+      .stat-label {
+        font-size: 14px;
+        color: #6c757d;
+      }
+      .suit-info {
+        text-align: center;
+        font-size: 18px;
+        margin-bottom: 15px;
+        color: #343a40;
+      }
+      .suit-name {
+        font-weight: bold;
+        color: #017e01;
+      }
+      .tile-count {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        background-color: rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        width: 16px;
+        height: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: bold;
+      }
+      #winning-tiles {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+        margin-top: 1px;
+        margin-bottom: 5%;
+      }
+      .winning-tile-count {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 14px;
+        background-color: #b40c03;
+        color: white;
+        padding: 3px 5px;
+        border-radius: 12px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        font-weight: bold;
+        z-index: 10;
+        min-width: 24px;
+        text-align: center;
+      }
+
+      .winning-tile {
+        position: relative;
+        margin: 0 5px;
+      }
+      .wall-tiles {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+        margin-top: 10px;
+        margin-bottom: 5%;
+      }
+      .wall-tile {
+        position: relative;
+        display: inline-block;
+      }
+      .wall-tile .tile {
+        margin: 0;
+      }
+      .wall-tile-count {
+        position: absolute;
+        bottom: -30%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 20px;
+        background: linear-gradient(145deg, #ffffff, #e6e6e6);
+        padding: 2px 8px;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1), 0 0 0 1px rgba(0, 0, 0, 0.05);
+        color: #333;
+        font-weight: 600;
+        text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+        z-index: 10;
+        min-width: 24px;
+        text-align: center;
+      }
+
+      .wall-section {
+        margin-bottom: 30px;
+      }
+      .mode-selector {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .mode-btn {
+        background-color: #e9ecef;
+        color: #495057;
+        border: 1px solid #ced4da;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s;
+      }
+      .mode-btn.active {
+        background-color: #017e01;
+        color: white;
+        border-color: #017e01;
+      }
+      .peng-container {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 15px;
+        padding: 10px;
+        background-color: #ffffff;
+        border-radius: 5px;
+      }
+      .peng-tile {
+        position: relative;
+      }
+      .peng-tile .tile {
+        margin: 0;
+      }
+      .peng-label {
+        position: absolute;
+        top: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 12px;
+        background-color: #b40c03;
+        color: white;
+        padding: 0 5px;
+        border-radius: 3px;
+      }
+      .opponent-section {
+        margin-top: 30px;
+      }
+      .opponent-hand {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 30px;
+        min-height: 100px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>清一色麻将出牌练习</h1>
+
+    <!-- 模式选择 -->
+    <div class="mode-selector">
+      <button class="mode-btn active" data-mode="0">基础模式（无碰）</button>
+      <button class="mode-btn" data-mode="1">碰1种</button>
+      <button class="mode-btn" data-mode="2">碰2种</button>
+      <button class="mode-btn" data-mode="3">碰3种</button>
+    </div>
+
+    <!-- 牌墙显示 -->
+    <div class="wall-section">
+      <div class="suit-info">
+        当前花色：<span class="suit-name" id="suit-name">万子</span>
+      </div>
+      <h2>牌墙剩余</h2>
+      <div class="wall-tiles" id="wall-tiles"></div>
+    </div>
+
+    <!-- 手牌显示 -->
+    <div class="section">
+      <h2>你的手牌</h2>
+      <div class="peng-container" id="peng-tiles"></div>
+      <div class="tile-container" id="hand-tiles"></div>
+
+      <div class="button-container">
+        <button id="action-btn">确认出牌</button>
+      </div>
+    </div>
+
+    <!-- 出牌分析 -->
+    <div class="section">
+      <h2>选择要出的牌</h2>
+      <div class="tile-container" id="selected-tile-container"></div>
+      <div class="result" id="result"></div>
+    </div>
+
+    <!-- 胡牌分析 -->
+    <div class="section">
+      <h2>可以胡的牌</h2>
+      <div class="tile-container" id="winning-tiles"></div>
+
+      <div class="stats" id="winning-stats">
+        <!-- 统计信息将在这里动态生成 -->
+      </div>
+    </div>
+
+    <!-- 随机对手 -->
+    <div class="section opponent-section">
+      <h2>对手手牌</h2>
+      <div class="opponent-hand" id="opponent-hand"></div>
+    </div>
+
+    <script>
+      // 麻将牌定义
+      const tileTypes = {
+        筒子: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+        条子: ["11", "12", "13", "14", "15", "16", "17", "18", "19"],
+        万字: ["21", "22", "23", "24", "25", "26", "27", "28", "29"],
+      };
+
+      // 每种牌的总数（麻将中每种牌有4张）
+      const TILE_TOTAL_COUNT = 4;
+
+      // 当前游戏状态
+      let currentHand = [];
+      let currentSuit = "";
+      let selectedTile = null;
+      let tileCounts = {}; // 记录每种牌在牌墙中的剩余数量
+      let currentMode = 0; // 0=无碰, 1=碰1种, 2=碰2种, 3=碰3种
+      let pengTiles = []; // 碰的牌组
+      let gameState = "playing"; // playing 或 game-over
+      // 在全局变量部分添加
+      let discardConfirmed = false; // 标记是否已确认出牌
+      let opponentHandSize = Math.random() > 0.5 ? 14 : 13;
+
+      // DOM元素
+      const handTilesEl = document.getElementById("hand-tiles");
+      const selectedTileContainerEl = document.getElementById(
+        "selected-tile-container"
+      );
+      const winningTilesEl = document.getElementById("winning-tiles");
+      const wallTilesEl = document.getElementById("wall-tiles");
+      const resultEl = document.getElementById("result");
+      const actionBtn = document.getElementById("action-btn");
+      const suitNameEl = document.getElementById("suit-name");
+      const winningStatsEl = document.getElementById("winning-stats");
+      const pengTilesEl = document.getElementById("peng-tiles");
+      const opponentHandEl = document.getElementById("opponent-hand");
+      const modeBtns = document.querySelectorAll(".mode-btn");
+
+      // 模式选择按钮事件
+      modeBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          modeBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentMode = parseInt(btn.dataset.mode);
+          initGame();
+        });
+      });
+
+      // 初始化游戏
+      function initGame() {
+        gameState = "playing";
+        actionBtn.textContent = "确认出牌";
+        discardConfirmed = false;
+        opponentHandSize = Math.random() > 0.8 ? 14 : 13;
+        // 更新对手手牌标题
+        const opponentTitle = document.querySelector(".opponent-section h2");
+        if (opponentHandSize === 14) {
+          opponentTitle.textContent = "对手手牌(14)(已胡牌)";
+        } else {
+          opponentTitle.textContent = "对手手牌(13)";
+        }
+
+        // 随机选择一种花色（万子、筒子或索子）
+        const suitKeys = Object.keys(tileTypes);
+        currentSuit = suitKeys[Math.floor(Math.random() * suitKeys.length)];
+        suitNameEl.textContent = currentSuit;
+
+        // 初始化牌墙数量（每种牌4张）
+        tileCounts = {};
+        tileTypes[currentSuit].forEach((tileCode) => {
+          tileCounts[tileCode] = TILE_TOTAL_COUNT;
+        });
+
+        // 清空碰牌组
+        pengTiles = [];
+
+        // 生成14张清一色的牌（如果无碰牌）或11张（如果有碰牌）
+        currentHand = [];
+        const suitTiles = tileTypes[currentSuit];
+
+        // 根据模式决定初始手牌数量
+        const initialHandSize = currentMode > 0 ? 14 - currentMode * 3 : 14;
+
+        // 确保至少有1对将牌
+        const pairTile =
+          suitTiles[Math.floor(Math.random() * suitTiles.length)];
+        currentHand.push(pairTile, pairTile);
+        tileCounts[pairTile] -= 2;
+
+        // 根据模式添加碰牌
+        if (currentMode > 0) {
+          addPengTiles();
+        }
+
+        // 添加剩余牌
+        while (currentHand.length < initialHandSize) {
+          const availableTiles = suitTiles.filter(
+            (tile) => tileCounts[tile] > 0
+          );
+          if (availableTiles.length === 0) break;
+
+          const randomIndex = Math.floor(Math.random() * availableTiles.length);
+          const randomTile = availableTiles[randomIndex];
+          currentHand.push(randomTile);
+          tileCounts[randomTile]--;
+        }
+
+        // 排序手牌
+        currentHand.sort((a, b) => parseInt(a) - parseInt(b));
+
+        // 检查手牌是否已经胡牌或者没有胡牌可能性，如果是则重新生成
+        if (!hasWinningPossibility(currentHand)) {
+          initGame();
+          return;
+        }
+        if (canWin(currentHand)) {
+          initGame();
+          return;
+        }
+        // 渲染碰牌
+        renderPengTiles();
+        // 渲染手牌
+        renderHand();
+
+        // 渲染牌墙剩余牌
+        renderWallTiles();
+        // 随机选择对手状态，14 胡牌，13 等待胡牌
+
+        // 渲染对手手牌（背面）
+        renderOpponentHand(false, opponentHandSize);
+
+        // 清空结果
+        selectedTile = null;
+        selectedTileContainerEl.innerHTML = "";
+        winningTilesEl.innerHTML = "";
+        resultEl.textContent = "";
+        winningStatsEl.innerHTML = "";
+      }
+
+      // 添加碰牌，必须在手牌生成前
+      function addPengTiles() {
+        const suitTiles = tileTypes[currentSuit];
+        const availableTiles = suitTiles.filter(
+          (tile) => tileCounts[tile] >= 3
+        ); // 只选择牌墙中至少有3张的牌
+
+        // 随机打乱可用牌顺序
+        const shuffledTiles = [...availableTiles];
+        for (let i = shuffledTiles.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffledTiles[i], shuffledTiles[j]] = [
+            shuffledTiles[j],
+            shuffledTiles[i],
+          ];
+        }
+
+        // 根据模式数量选择碰牌
+        for (let i = 0; i < currentMode && i < shuffledTiles.length; i++) {
+          const tile = shuffledTiles[i];
+
+          // 确保不重复选择相同的牌
+          if (!pengTiles.includes(tile)) {
+            pengTiles.push(tile);
+
+            // 从牌墙中移除3张牌
+            tileCounts[tile] -= 3;
+          }
+        }
+      }
+
+      // 渲染碰牌
+      function renderPengTiles() {
+        pengTilesEl.innerHTML = "";
+
+        pengTiles.forEach((tileCode) => {
+          const pengWrapper = document.createElement("div");
+          pengWrapper.className = "peng-tile";
+
+          // 添加碰牌标签
+          const pengLabel = document.createElement("div");
+          pengLabel.className = "peng-label";
+          pengLabel.textContent = "碰";
+          pengWrapper.appendChild(pengLabel);
+
+          // 添加碰牌（3张）
+          for (let i = 0; i < 3; i++) {
+            const tileEl = document.createElement("div");
+            tileEl.className = "tile";
+            tileEl.setAttribute("data-code", tileCode);
+            tileEl.innerHTML = "<div></div>";
+            pengWrapper.appendChild(tileEl);
+          }
+
+          pengTilesEl.appendChild(pengWrapper);
+        });
+      }
+
+      // 渲染手牌
+      function renderHand(calc = true) {
+        handTilesEl.innerHTML = "";
+
+        currentHand.forEach((tileCode) => {
+          const tileEl = document.createElement("div");
+          tileEl.className = "tile";
+          tileEl.setAttribute("data-code", tileCode);
+          tileEl.innerHTML = "<div></div>";
+
+          tileEl.addEventListener("click", () => {
+            if (discardConfirmed) return;
+            // 移除之前选中的牌的选中状态
+            document.querySelectorAll(".tile.selected").forEach((t) => {
+              t.classList.remove("selected");
+            });
+
+            // 选中当前牌
+            tileEl.classList.add("selected");
+            selectedTile = tileCode;
+
+            // 显示选中的牌
+            selectedTileContainerEl.innerHTML = "";
+            const selectedTileEl = document.createElement("div");
+            selectedTileEl.className = "tile";
+            selectedTileEl.setAttribute("data-code", tileCode);
+            selectedTileEl.innerHTML = "<div></div>";
+            selectedTileContainerEl.appendChild(selectedTileEl);
+
+            // 计算可以胡的牌
+            if (calc) calculateWinningTiles();
+          });
+
+          handTilesEl.appendChild(tileEl);
+        });
+      }
+
+      // 确认出牌
+      function confirmDiscard() {
+        if (!selectedTile) {
+          alert("请先选择要出的牌");
+          return;
+        }
+        // 设置标志为已确认出牌
+        discardConfirmed = true;
+
+        // 从我的手牌中移除出的牌
+        const index = currentHand.indexOf(selectedTile);
+        if (index !== -1) {
+          currentHand.splice(index, 1);
+        }
+        // 是否重新计算手牌的胡牌变化
+        renderHand(false);
+
+        // 随机生成对手手牌（13或14张） 对手没胡 13 对手胡了 14
+        const opponentHand = generateRandomHand(opponentHandSize);
+
+        opponentHand.forEach((tileCode) => {
+          if (tileCounts[tileCode] === undefined || tileCounts[tileCode] <= 0) {
+            throw new Error(`牌 ${tileCode} 的数量不足或不存在`);
+          }
+          tileCounts[tileCode]--;
+        });
+
+        // 是否胡我打的牌，1+13 判断是否胡牌
+        opponentHand.push(selectedTile);
+        const isOpponentWin = canWin(opponentHand) || opponentHandSize == 14;
+        // 检验我是否还有牌胡
+
+        // 展示对手手牌
+        renderOpponentHand(true, opponentHandSize, opponentHand);
+        // 更新牌墙显示
+        renderWallTiles();
+
+        // 重新计算我可以胡的牌（考虑对手手牌后的剩余牌）
+        const tempHand = [...currentHand];
+        const winningPossibilities = {};
+        const actualWinningTiles = [];
+        const suitTiles = tileTypes[currentSuit];
+        let totalRemainingCount = 0;
+
+        suitTiles.forEach((tileCode) => {
+          winningPossibilities[tileCode] = false;
+
+          // 尝试添加这张牌到手牌中
+          const testHand = [...tempHand, tileCode].sort(
+            (a, b) => parseInt(a) - parseInt(b)
+          );
+
+          // 检查是否可以胡牌
+          if (canWin(testHand)) {
+            winningPossibilities[tileCode] = true;
+
+            // 如果牌墙中还有这种牌，则加入实际可胡牌列表
+            if (tileCounts[tileCode] > 0) {
+              actualWinningTiles.push({
+                code: tileCode,
+                count: tileCounts[tileCode],
+              });
+              totalRemainingCount += tileCounts[tileCode];
+            }
+          }
+        });
+
+        // 渲染最终可以胡的牌（使用特殊样式）
+        renderWinningTiles(winningPossibilities, actualWinningTiles, true);
+        renderWinningStats(winningPossibilities, actualWinningTiles);
+        // 更新游戏状态
+        gameState = "game-over";
+        actionBtn.textContent = "新游戏";
+
+        // 显示结果
+        let resultMessage = `你已出牌 <span class="highlight">${getTileName(
+          selectedTile
+        )}</span>`;
+
+        if (isOpponentWin) {
+          resultMessage += `，<span class="highlight-win">对手胡牌了</span>`;
+        } else {
+          resultMessage += "，对手没胡牌";
+        }
+
+        if (actualWinningTiles.length > 0) {
+          resultMessage += `，你还有${actualWinningTiles.length}种牌可以胡（共${totalRemainingCount}张）`;
+        } else {
+          resultMessage += "，你没牌胡了";
+        }
+
+        resultEl.innerHTML = resultMessage;
+      }
+      // 生成随机手牌（13或14张）
+      // 13 ok
+      // 14 是否胡牌
+      function generateRandomHand(size) {
+        // 如果是14张牌，需要确保能胡牌
+        if (size === 14) {
+          let hand;
+          let attempts = 0;
+          const maxAttempts = 100; // 防止无限循环
+
+          do {
+            hand = generateRandomHandInternal(14);
+            attempts++;
+            if (attempts >= maxAttempts) {
+              throw new Error("无法生成可胡牌的手牌，请检查牌墙剩余牌数");
+            }
+          } while (!canWin(hand));
+
+          return hand.sort((a, b) => parseInt(a) - parseInt(b));
+        }
+
+        // 如果不是14张牌，按原逻辑处理
+        return generateRandomHandInternal(size).sort(
+          (a, b) => parseInt(a) - parseInt(b)
+        );
+
+        // 内部生成随机手牌的函数
+        function generateRandomHandInternal(size) {
+          const hand = [];
+          const availableTiles = [];
+
+          // 收集牌墙中剩余的牌
+          Object.keys(tileCounts).forEach((tileCode) => {
+            for (let i = 0; i < tileCounts[tileCode]; i++) {
+              availableTiles.push(tileCode);
+            }
+          });
+
+          // 确保手牌数量不超过剩余牌数
+          const actualSize = Math.min(size, availableTiles.length);
+
+          // 随机选择牌
+          for (let i = 0; i < actualSize; i++) {
+            const randomIndex = Math.floor(
+              Math.random() * availableTiles.length
+            );
+            hand.push(availableTiles[randomIndex]);
+            availableTiles.splice(randomIndex, 1);
+          }
+
+          return hand;
+        }
+      }
+
+      // 修改渲染对手手牌的函数
+      function renderOpponentHand(show = false, conut = 14, hand = []) {
+        opponentHandEl.innerHTML = [];
+
+        for (let i = 0; i < conut; i++) {
+          const tileEl = document.createElement("div");
+          tileEl.className = "tile";
+
+          if (!show) {
+            tileEl.classList.add("tile-back");
+          } else {
+            tileEl.setAttribute("data-code", hand[i]);
+            tileEl.innerHTML = "<div></div>";
+          }
+
+          opponentHandEl.appendChild(tileEl);
+        }
+      }
+      // 计算可以胡的牌
+      function calculateWinningTiles() {
+        if (!selectedTile) return;
+
+        // 模拟出牌后的手牌（13张）
+        const tempHand = [...currentHand];
+        const index = tempHand.indexOf(selectedTile);
+        if (index !== -1) {
+          tempHand.splice(index, 1);
+        }
+
+        // 找出可以胡的牌
+        const winningTiles = [];
+        const suitTiles = tileTypes[currentSuit];
+
+        // 统计每种牌的胡牌可能性（不考虑剩余数量）
+        const winningPossibilities = {};
+        suitTiles.forEach((tileCode) => {
+          winningPossibilities[tileCode] = false;
+        });
+
+        // 统计实际可以胡的牌（考虑剩余数量）
+        const actualWinningTiles = [];
+        let totalRemainingCount = 0;
+
+        suitTiles.forEach((tileCode) => {
+          // 尝试添加这张牌到手牌中
+          const testHand = [...tempHand, tileCode].sort(
+            (a, b) => parseInt(a) - parseInt(b)
+          );
+
+          // 检查是否可以胡牌
+          if (canWin(testHand)) {
+            winningPossibilities[tileCode] = true;
+
+            // 如果牌墙中还有这种牌，则加入实际可胡牌列表
+            if (tileCounts[tileCode] > 0) {
+              actualWinningTiles.push({
+                code: tileCode,
+                count: tileCounts[tileCode],
+              });
+              totalRemainingCount += tileCounts[tileCode];
+            }
+          }
+        });
+
+        // 渲染可以胡的牌（显示所有可能的牌，但标注哪些实际可胡）
+        renderWinningTiles(winningPossibilities, actualWinningTiles);
+
+        // 显示统计信息
+        renderWinningStats(winningPossibilities, actualWinningTiles);
+
+        // 显示结果
+        if (actualWinningTiles.length > 0) {
+          resultEl.innerHTML = `你选择了 <span class="highlight">${getTileName(
+            selectedTile
+          )}</span>，可以胡 ${
+            actualWinningTiles.length
+          } 种牌，共 ${totalRemainingCount} 张`;
+        } else {
+          resultEl.innerHTML = `你选择了 <span class="highlight">${getTileName(
+            selectedTile
+          )}</span>，暂时没有可以胡的牌`;
+        }
+      }
+
+      // 渲染可以胡的牌
+      // 修改渲染可以胡的牌的函数
+      function renderWinningTiles(winningPossibilities, actualWinningTiles) {
+        winningTilesEl.innerHTML = "";
+        const suitTiles = tileTypes[currentSuit];
+
+        suitTiles.forEach((tileCode) => {
+          if (winningPossibilities[tileCode]) {
+            const tileWrapper = document.createElement("div");
+            tileWrapper.className = "winning-tile";
+
+            const tileEl = document.createElement("div");
+            tileEl.className = "tile";
+            tileEl.setAttribute("data-code", tileCode);
+            tileEl.innerHTML = "<div></div>";
+
+            const countLabel = document.createElement("div");
+            countLabel.className = "winning-tile-count";
+
+            countLabel.textContent = tileCounts[tileCode];
+
+            // 如果牌墙中没有这种牌了，添加半透明效果
+            if (tileCounts[tileCode] === 0) {
+              tileEl.style.opacity = "0.5";
+              tileEl.style.filter = "grayscale(50%)";
+              countLabel.style.opacity = "0.7";
+            }
+
+            tileWrapper.appendChild(tileEl);
+            tileWrapper.appendChild(countLabel);
+            winningTilesEl.appendChild(tileWrapper);
+          }
+        });
+      }
+
+      // 渲染牌墙剩余牌
+      function renderWallTiles() {
+        wallTilesEl.innerHTML = "";
+        const suitTiles = tileTypes[currentSuit];
+
+        suitTiles.forEach((tileCode) => {
+          if (tileCounts[tileCode] > 0) {
+            const tileWrapper = document.createElement("div");
+            tileWrapper.className = "wall-tile";
+
+            const tileEl = document.createElement("div");
+            tileEl.className = "tile tile-lg";
+            tileEl.setAttribute("data-code", tileCode);
+            tileEl.innerHTML = "<div></div>";
+
+            const countLabel = document.createElement("div");
+            countLabel.className = "wall-tile-count";
+            countLabel.textContent = tileCounts[tileCode];
+
+            tileWrapper.appendChild(tileEl);
+            tileWrapper.appendChild(countLabel);
+            wallTilesEl.appendChild(tileWrapper);
+          }
+        });
+      }
+
+      // 检查手牌是否至少有一张牌打出后有可胡的牌
+      function hasWinningPossibility(hand) {
+        for (let i = 0; i < hand.length; i++) {
+          const tempHand = [...hand];
+          tempHand.splice(i, 1); // 模拟打出一张牌
+
+          if (checkReadyHand(tempHand)) {
+            return true;
+          }
+        }
+        return false;
+      }
+      // 检查是否听牌
+      function checkReadyHand(hand) {
+        const suitTiles = tileTypes[currentSuit];
+        for (let j = 0; j < suitTiles.length; j++) {
+          const tileCode = suitTiles[j];
+          if (tileCounts[tileCode] <= 0) continue;
+
+          const testHand = [...hand, tileCode].sort(
+            (a, b) => parseInt(a) - parseInt(b)
+          );
+          if (canWin(testHand)) {
+            return true; // 听牌
+          }
+        }
+        return false;
+      }
+      // 渲染胡牌统计信息
+      function renderWinningStats(winningPossibilities, actualWinningTiles) {
+        winningStatsEl.innerHTML = "";
+
+        const suitTiles = tileTypes[currentSuit];
+        let totalPossible = 0;
+        let totalActual = 0;
+        let totalRemaining = 0;
+
+        // 计算总胡牌可能性
+        Object.values(winningPossibilities).forEach((possible) => {
+          if (possible) totalPossible++;
+        });
+
+        // 计算实际可胡牌数和剩余牌数
+        actualWinningTiles.forEach((tile) => {
+          totalActual++;
+          totalRemaining += tile.count;
+        });
+
+        // 添加总胡牌数统计
+        const totalStatEl = document.createElement("div");
+        totalStatEl.className = "stat-item";
+        totalStatEl.innerHTML = `
+                <div class="stat-value">${totalActual}/${totalPossible}</div>
+                <div class="stat-label">可胡牌种数</div>
+            `;
+        winningStatsEl.appendChild(totalStatEl);
+
+        // 添加剩余牌数统计
+        const remainingStatEl = document.createElement("div");
+        remainingStatEl.className = "stat-item";
+        remainingStatEl.innerHTML = `
+                <div class="stat-value">${totalRemaining}</div>
+                <div class="stat-label">剩余可胡牌数</div>
+            `;
+        winningStatsEl.appendChild(remainingStatEl);
+      }
+
+      // 检查是否可以胡牌（简化版）
+      function canWin(hand) {
+        if (hand.length === 14) {
+          if (checkSevenPairs(hand)) {
+            return true;
+          }
+        }
+        // 复制手牌并排序
+        const tiles = [...hand].sort((a, b) => parseInt(a) - parseInt(b));
+
+        // 尝试找将牌
+        for (let i = 0; i < tiles.length - 1; i++) {
+          if (tiles[i] === tiles[i + 1]) {
+            // 找到一对将牌，移除它们
+            const pairRemoved = [...tiles];
+            pairRemoved.splice(i, 2);
+
+            // 检查剩下的牌是否能组成顺子或刻子
+            if (checkMelds(pairRemoved)) {
+              return true;
+            }
+          }
+        }
+
+        return false;
+      }
+      function checkSevenPairs(hand) {
+        // 必须是14张牌
+        if (hand.length !== 14) return false;
+
+        const sortedHand = [...hand].sort((a, b) => parseInt(a) - parseInt(b));
+        let pairCount = 0;
+
+        for (let i = 0; i < sortedHand.length; i += 2) {
+          // 检查是否连续两张相同
+          if (
+            i + 1 < sortedHand.length &&
+            sortedHand[i] === sortedHand[i + 1]
+          ) {
+            pairCount++;
+          } else {
+            return false; // 不是对子
+          }
+        }
+
+        return pairCount === 7;
+      }
+      // 检查是否能组成顺子或刻子
+      function checkMelds(tiles) {
+        if (tiles.length === 0) return true;
+
+        // 检查刻子（三张相同的牌）
+        if (
+          tiles.length >= 3 &&
+          tiles[0] === tiles[1] &&
+          tiles[1] === tiles[2]
+        ) {
+          return checkMelds(tiles.slice(3));
+        }
+
+        // 检查顺子（三张连续的牌）
+        const firstTile = tiles[0];
+        const secondTile = String(parseInt(firstTile) + 1);
+        const thirdTile = String(parseInt(firstTile) + 2);
+
+        if (tiles.includes(secondTile) && tiles.includes(thirdTile)) {
+          const index1 = tiles.indexOf(secondTile);
+          const index2 = tiles.indexOf(thirdTile);
+
+          const newTiles = [...tiles];
+          newTiles.splice(index2, 1);
+          newTiles.splice(index1, 1);
+          newTiles.shift();
+
+          return checkMelds(newTiles);
+        }
+
+        return false;
+      }
+
+      // 获取牌的名称
+      function getTileName(tileCode) {
+        const num = parseInt(tileCode) % 10;
+        const suitCode = Math.floor(parseInt(tileCode) / 10);
+
+        let suit = "";
+        if (suitCode === 0) suit = "筒";
+        else if (suitCode === 1) suit = "条";
+        else if (suitCode === 2) suit = "万";
+        else if (suitCode === 3 || suitCode === 4) suit = "字";
+
+        return num + suit;
+      }
+
+      // 动作按钮事件
+      actionBtn.addEventListener("click", () => {
+        if (gameState === "playing") {
+          confirmDiscard();
+        } else {
+          initGame();
+        }
+      });
+
+      // 初始化游戏
+      initGame();
+    </script>
+  </body>
+</html>
